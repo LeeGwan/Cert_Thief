@@ -8,19 +8,25 @@
 class CPeFile
 {
 public:
-	bool Load(const char* pszPath);
-	bool Save(const char* pszPath);
+	// Load a PE file.
+	bool Load(IN const char* pszPath);
+	// Save the PE file.
+	bool Save(IN const char* pszPath);
 
 	bool IsValid() const { return m_pOptionalHeader != nullptr; }
 	std::vector<BYTE>& Bytes() { return m_Data; }
 	size_t Size() const { return m_Data.size(); }
 
+	// Get the security directory.
 	IMAGE_DATA_DIRECTORY SecurityDir() const;
-	void SetSecurityDir(DWORD dwOffset, DWORD dwSize);
-	void SetChecksum(DWORD dwChecksum);
+	// Set the security directory.
+	void SetSecurityDir(IN DWORD dwOffset, IN DWORD dwSize);
+	// Set the PE checksum.
+	void SetChecksum(IN DWORD dwChecksum);
 
 	// call after resizing/appending to the byte buffer -- vector reallocs move the
 	// data around so the old header pointer is garbage otherwise
+	// Refresh the header pointers.
 	bool RefreshHeaders() { return ParseHeaders(); }
 
 private:
