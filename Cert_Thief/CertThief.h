@@ -7,17 +7,23 @@
 class CCertThief
 {
 public:
-	void CorruptCert(bool bEnable)  { m_bCorrupt = bEnable; }
-	void AlignCert(bool bEnable)    { m_bAlign = bEnable; }
-	void FixChecksum(bool bEnable)  { m_bFixChecksum = bEnable; }
+	void CorruptCert(IN bool bEnable)  { m_bCorrupt = bEnable; }
+	void AlignCert(IN bool bEnable)    { m_bAlign = bEnable; }
+	void FixChecksum(IN bool bEnable)  { m_bFixChecksum = bEnable; }
 
-	bool Run(const char* pszSignedPath, const char* pszPayloadPath, const char* pszOutPath);
+	// Copy the certificate to the output file.
+	bool Run(IN const char* pszSignedPath, IN const char* pszPayloadPath, IN const char* pszOutPath);
 
 private:
+	// Extract the certificate.
 	bool ExtractCertificate();
+	// Print the certificate chain.
 	void PrintCertificateChain();
+	// Add the certificate to the payload.
 	bool MergeCertIntoPayload();
-	bool RecalculateChecksum(const char* pszOutPath);
+	// Recalculate the output checksum.
+	bool RecalculateChecksum(IN const char* pszOutPath);
+	// Print the image hash.
 	void PrintImageHash();
 
 	CPeFile m_SignedPe;
