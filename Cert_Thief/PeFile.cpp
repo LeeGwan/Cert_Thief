@@ -1,6 +1,7 @@
 #include "PeFile.h"
 
-bool CPeFile::Load(const char* pszPath)
+// Read whole file into m_Data and parse its headers.
+bool CPeFile::Load(IN const char* pszPath)
 {
 	bool status = false;
 
@@ -43,7 +44,8 @@ bool CPeFile::Load(const char* pszPath)
 	return status;
 }
 
-bool CPeFile::Save(const char* pszPath)
+// Write m_Data out to a new file.
+bool CPeFile::Save(IN const char* pszPath)
 {
 	bool status = false;
 
@@ -67,6 +69,7 @@ bool CPeFile::Save(const char* pszPath)
 	return status;
 }
 
+// Get the Security directory entry (points to the Authenticode signature).
 IMAGE_DATA_DIRECTORY CPeFile::SecurityDir() const
 {
 	if (m_wMagic == IMAGE_NT_OPTIONAL_HDR64_MAGIC)
@@ -74,7 +77,8 @@ IMAGE_DATA_DIRECTORY CPeFile::SecurityDir() const
 	return ((IMAGE_OPTIONAL_HEADER32*)m_pOptionalHeader)->DataDirectory[IMAGE_DIRECTORY_ENTRY_SECURITY];
 }
 
-void CPeFile::SetSecurityDir(DWORD dwOffset, DWORD dwSize)
+// Set the Security directory entry (certificate offset/size).
+void CPeFile::SetSecurityDir(IN DWORD dwOffset, IN DWORD dwSize)
 {
 	if (m_wMagic == IMAGE_NT_OPTIONAL_HDR64_MAGIC)
 	{
@@ -90,7 +94,8 @@ void CPeFile::SetSecurityDir(DWORD dwOffset, DWORD dwSize)
 	}
 }
 
-void CPeFile::SetChecksum(DWORD dwChecksum)
+// Patch the PE checksum field.
+void CPeFile::SetChecksum(IN DWORD dwChecksum)
 {
 	if (m_wMagic == IMAGE_NT_OPTIONAL_HDR64_MAGIC)
 		((IMAGE_OPTIONAL_HEADER64*)m_pOptionalHeader)->CheckSum = dwChecksum;
@@ -98,6 +103,7 @@ void CPeFile::SetChecksum(DWORD dwChecksum)
 		((IMAGE_OPTIONAL_HEADER32*)m_pOptionalHeader)->CheckSum = dwChecksum;
 }
 
+// Walk DOS header -> NT header -> optional header and cache m_pOptionalHeader / m_wMagic.
 bool CPeFile::ParseHeaders()
 {
 	bool status = false;
@@ -114,7 +120,7 @@ bool CPeFile::ParseHeaders()
 			{
 				auto pFileHeader = (IMAGE_FILE_HEADER*)(pNtHeader + 4);
 				m_pOptionalHeader = (BYTE*)pFileHeader + sizeof(IMAGE_FILE_HEADER);
-				m_wMagic = *(WORD*)m_pOptionalHeader;
+				m_wMagic = *(WORD*)m_pOptionalHeader; // PE32 or PE64
 
 				status = (m_wMagic == IMAGE_NT_OPTIONAL_HDR64_MAGIC || m_wMagic == IMAGE_NT_OPTIONAL_HDR32_MAGIC);
 				if (!status)
